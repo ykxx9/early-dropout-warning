@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Policy Details{% endblock %}
+
+{% block page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/policy_tab.css') }}">
+{% endblock %}
+
+{% block content %}
+    <h2>Attendance Catch-Up Policy</h2>
+    <div class="policy-container">
+        <div class="policy-card">
+            <h3>Core Rules</h3>
+            <p><strong>Required Attendance:</strong> {{ policies.A_req }}%</p>
+            <p><strong>Max Contest Credits:</strong> {{ policies.C_max }} days</p>
+        </div>
+        <div class="policy-card">
+            <h3>Credit Conversion</h3>
+            <ul>
+                <li>Score ≥ 90%: <strong>+{{ policies.score_90 }} days</strong></li>
+                <li>80% ≤ Score < 90%: <strong>+{{ policies.score_80 }} days</strong></li>
+                <li>70% ≤ Score < 80%: <strong>+{{ policies.score_70 }} days</strong></li>
+                <li>60% ≤ Score < 70%: <strong>+{{ policies.score_60 }} days</strong></li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}

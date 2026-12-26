@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Attendance Catch-Up{% endblock %} - EWS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block page_css %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header-nav">
+        <div class="logo">Early Warning System</div>
+        {% if request.path != url_for('admin.login') %}
+        <nav class="nav-links">
+            <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if 'dashboard' in request.path }}">Dashboard</a>
+            <a href="{{ url_for('admin.policy_tab') }}" class="{{ 'active' if 'policy' in request.path }}">Policy</a>
+        </nav>
+        {% endif %}
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

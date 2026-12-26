@@ -1,0 +1,22 @@
+.message-box {
+    text-align: center;
+    padding: 3rem;
+    background: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    margin-top: 3rem;
+}
+
+.message-box h2 {
+    border: none;
+}
+
+.message-box a {
+    display: inline-block;
+    margin-top: 1.5rem;
+    background: var(--navy-blue);
+    color: var(--white);
+    padding: 0.7rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+}

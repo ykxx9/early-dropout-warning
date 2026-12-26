@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }}'s Profile{% endblock %}
+
+{% block page_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_profile.css') }}">
+{% endblock %}
+
+{% block content %}
+    <h2>Profile: {{ student.name }}</h2>
+
+    <div class="profile-layout">
+        <!-- Left Column -->
+        <div class="profile-main">
+            <div class="card">
+                <h3>Contest Performance</h3>
+                
+                {% if student.chart_data %}
+                <div class="chart-container">
+                    <!-- Data is now passed via data-* attributes -->
+                    <canvas id="performanceChart" 
+                            data-labels="["Week 1", "Week 2", "Week 3"]"
+                            data-data='[92, 81, 78]'>
+                    </canvas>
+                </div>
+                {% else %}
+                <div class="no-data-message">
+                    <p>No contest data available to display a chart.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="profile-sidebar">
+            <div class="card prediction-card status-{{ student.prediction.status }}">
+                <h3>Attendance Prediction</h3>
+                <p>{{ student.prediction.message }}</p>
+            </div>
+            <div class="card">
+                <h3>Details</h3>
+                <ul>
+                    <li><strong>Attendance:</strong> {{ student.attendance_summary }}</li>
+                    <li><strong>Eligibility:</strong> {{ student.catch_up_eligibility }}</li>
+                    <li><strong>Credits Earned:</strong> {{ student.awarded_credits }} days</li>
+                    <li><strong>Effective Attendance:</strong> {{ student.effective_attendance }} days</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- The old script block is removed. Now we link to the external JS file if there is data. -->
+    {% if student.chart_data %}
+        <script src="{{ url_for('static', filename='js/profile_chart.js') }}"></script>
+    {% endif %}
+{% endblock %}

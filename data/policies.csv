@@ -1,0 +1,8 @@
+policy_name,value
+A_req,75
+D_threshold,20
+C_max,25
+score_90,4
+score_80,3
+score_70,2
+score_60,1

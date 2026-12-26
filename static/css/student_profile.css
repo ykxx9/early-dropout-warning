@@ -1,0 +1,69 @@
+.profile-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+}
+
+.card {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+}
+
+.card h3 {
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+}
+
+/* Container to make the chart responsive */
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* Message for when no chart data is available */
+.no-data-message {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: #888;
+    background-color: #f9f9f9;
+    border-radius: var(--border-radius);
+}
+
+.profile-sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.profile-sidebar li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+.profile-sidebar li:last-child {
+    border: none;
+}
+
+.prediction-card {
+    color: var(--white);
+}
+
+.prediction-card h3 {
+    color: var(--white);
+    border-bottom-color: rgba(255, 255, 255, 0.5);
+}
+
+.status-on_track { background-color: #28a745; }
+.status-warning { background-color: #ffc107; color: #333; }
+.status-warning h3 { color: #333; border-bottom-color: rgba(0,0,0,0.1); }
+.status-risk { background-color: #dc3545; }
+
+/* Responsive layout for smaller screens */
+@media (max-width: 900px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
