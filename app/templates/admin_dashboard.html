@@ -17,6 +17,7 @@
             <div class="card-body">
                 <p><strong>Attendance:</strong> {{ student.attendance }}</p>
                 <p><strong>Effective Attendance:</strong> {{ student.effective_attendance }} days</p>
+                <p><strong>Dropout risk:</strong> {{ student.risk_probability }} ({{ student.risk_status|replace("_", " ") }})</p>
             </div>
             <div class="card-footer">
                 <a href="{{ url_for('admin.student_profile', student_id=student.id) }}">View Profile</a>

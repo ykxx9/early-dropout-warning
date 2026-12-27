@@ -1,22 +1,44 @@
-# Early Dropout Warning — Attendance Catch-Up Web App
+# Early Dropout Warning
 
-A Flask web application for monitoring student attendance, predicting dropout/shortfall risk, and managing attendance catch-up credits.
+A dashboard that helps a college notice students who are slipping: attendance, contest scores, catch-up credits and a dropout risk estimate.
+
+## Demo login
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@edw.local` | `admin123` |
 
 ## Features
-- Password-hashed user registration, login, and session-protected admin routes (`/admin/register`, `/admin/login`, `/admin/logout`) backed by SQLite (`users.db`)
-- Logistic regression dropout-risk predictive model trained on student attendance and weekly contest score trends
-- Student dashboard, per-student profile with Chart.js score history, configurable attendance policies, and at-risk alert list
 
-## Tech Stack
-- Python
-- Flask & Werkzeug Security
-- SQLite (auth) + CSV (`data/`)
-- HTML / CSS / Chart.js
+- Student dashboard with attendance, credits and risk
+- Profile page with weekly contest score chart
+- Attendance catch-up policy view
+- List of students to contact
+- Admin login with hashed password (no public sign-up)
 
-## How to Run
+## Built with
+
+Python, Flask, Flask-SQLAlchemy, scikit-learn, Chart.js
+
+## Run locally
+
 ```bash
+git clone https://github.com/ykxx9/early-dropout-warning.git
+cd early-dropout-warning
 pip install -r requirements.txt
 python run.py
 ```
 
-Open `http://127.0.0.1:32000` in your browser (redirects to `/admin/login`). Register a new account at `/admin/register` or sign in with the seeded default `admin` account (`ADMIN_PASSWORD` env var, defaults to `admin`).
+Then open http://127.0.0.1:32000
+
+## The model
+
+Logistic Regression on attendance rate, average contest score and score trend.
+
+**The training history is synthetic** (`make_data.py` generates it), so the numbers show that the pipeline works, not how well it would predict real dropouts.
+On a held-out 25% of 600 made-up students: recall 91%, accuracy 75%, ROC AUC 0.88.
+
+## Good to know
+
+- All students are made up.
+- The alerts page only drafts messages, no email is sent.

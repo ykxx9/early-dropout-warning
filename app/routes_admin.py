@@ -1,38 +1,11 @@
 import os
-import sqlite3
 from functools import wraps
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from werkzeug.security import generate_password_hash, check_password_hash
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, abort
+from werkzeug.security import check_password_hash
 from . import utils
+from .database import User
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
-
-AUTH_DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'users.db')
-
-
-def get_auth_db():
-    conn = sqlite3.connect(AUTH_DB)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-def init_auth_db():
-    conn = get_auth_db()
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            password TEXT NOT NULL
-        )
-    """)
-    if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
-        conn.execute(
-            "INSERT INTO users(username, email, password) VALUES(?, ?, ?)",
-            ("admin", "admin@edw.local", generate_password_hash(os.getenv("ADMIN_PASSWORD", "admin"))),
-        )
-    conn.commit()
-    conn.close()
 
 
 def login_required(fn):
@@ -44,49 +17,22 @@ def login_required(fn):
     return wrapper
 
 
-@admin_bp.route('/register', methods=['GET', 'POST'])
-def register():
-    if request.method == 'POST':
-        username = request.form.get('username', '').strip()
-        email = request.form.get('email', '').strip()
-        password = request.form.get('password', '')
-        if not username or not email or not password:
-            flash('All fields are required.', 'error')
-            return redirect(url_for('admin.register'))
-        conn = get_auth_db()
-        existing = conn.execute(
-            "SELECT id FROM users WHERE username = ? OR email = ?", (username, email)
-        ).fetchone()
-        if existing:
-            conn.close()
-            flash('Username or email already exists.', 'error')
-            return redirect(url_for('admin.register'))
-        conn.execute(
-            "INSERT INTO users(username, email, password) VALUES(?, ?, ?)",
-            (username, email, generate_password_hash(password)),
-        )
-        conn.commit()
-        conn.close()
-        flash('Registration successful. Please log in.', 'success')
-        return redirect(url_for('admin.login'))
-    return render_template('admin_register.html')
-
-
+# Admin accounts are not open for self sign-up, the demo admin is created on first run
 @admin_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        identifier = (request.form.get('username') or 'admin').strip()
+        email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
-        conn = get_auth_db()
-        user = conn.execute(
-            "SELECT * FROM users WHERE username = ? OR email = ?", (identifier, identifier)
-        ).fetchone()
-        conn.close()
-        if user and check_password_hash(user['password'], password):
-            session['user_id'] = user['id']
-            session['username'] = user['username']
+
+        user = User.query.filter_by(email=email).first()
+
+        if user and check_password_hash(user.password, password):
+            session.clear()
+            session['user_id'] = user.id
+            session['username'] = user.username
             return redirect(url_for('admin.dashboard'))
-        flash('Invalid username or password', 'error')
+
+        flash('Invalid email or password.', 'error')
     return render_template('admin_login.html')
 
 
@@ -134,6 +80,8 @@ def dashboard():
 @admin_bp.route('/student/<int:student_id>')
 @login_required
 def student_profile(student_id):
+    if student_id not in {s['student_id'] for s in utils.get_students_rows()}:
+        abort(404)
     student_info = utils.get_student_details(student_id)
     policies = utils.get_policies_map()
     attendance_map = {r['student_id']: r for r in utils.get_attendance_rows()}
@@ -158,18 +106,10 @@ def student_profile(student_id):
     )
 
 
-@admin_bp.route('/policy', methods=['GET', 'POST'])
+@admin_bp.route('/policy')
 @login_required
 def policy_tab():
-    if request.method == 'POST':
-        updated = {}
-        for key, val in request.form.items():
-            updated[key] = val
-        utils.save_policies(updated)
-        flash('Policies updated successfully!', 'success')
-        return redirect(url_for('admin.policy_tab'))
-    policies_list = utils.get_policies_rows()
-    return render_template('policy_tab.html', policies=policies_list)
+    return render_template('policy_tab.html', policies=utils.get_policies_map())
 
 
 @admin_bp.route('/emails')

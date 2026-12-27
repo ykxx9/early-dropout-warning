@@ -14,12 +14,12 @@
             <div class="card">
                 <h3>Contest Performance</h3>
                 
-                {% if student.chart_data %}
+                {% if chart_data %}
                 <div class="chart-container">
                     <!-- Data is now passed via data-* attributes -->
-                    <canvas id="performanceChart" 
-                            data-labels="["Week 1", "Week 2", "Week 3"]"
-                            data-data='[92, 81, 78]'>
+                    <canvas id="performanceChart"
+                            data-labels='{{ chart_labels|tojson }}'
+                            data-data='{{ chart_data|tojson }}'>
                     </canvas>
                 </div>
                 {% else %}
@@ -49,7 +49,7 @@
     </div>
 
     <!-- The old script block is removed. Now we link to the external JS file if there is data. -->
-    {% if student.chart_data %}
+    {% if chart_data %}
         <script src="{{ url_for('static', filename='js/profile_chart.js') }}"></script>
     {% endif %}
 {% endblock %}

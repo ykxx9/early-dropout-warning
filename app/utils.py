@@ -1,6 +1,7 @@
 import csv
-import math
 import os
+
+from .model import MODEL
 
 DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 
@@ -80,73 +81,31 @@ def get_total_credits(student_id, policies_map):
     return min(total_credits, c_max)
 
 
-def _train_dropout_logistic_model(a_req):
-    """Train a lightweight logistic regression model on attendance + contest scores."""
-    attendance_rows = get_attendance_rows()
-    contests_rows = get_contests_rows()
-    scores_by_student = {}
-    for c in contests_rows:
-        scores_by_student.setdefault(c['student_id'], []).append(c['score'])
-
-    X, y = [], []
-    for att in attendance_rows:
-        tot = max(1, att['total_classes'])
-        rate = att['classes_attended'] / tot
-        scores = scores_by_student.get(att['student_id'], [])
-        avg_score = (sum(scores) / len(scores)) / 100.0 if scores else 0.5
-        trend = ((scores[-1] - scores[0]) / 100.0) if len(scores) >= 2 else 0.0
-        X.append([1.0, rate, avg_score, trend])
-        y.append(1.0 if (rate * 100.0) < a_req else 0.0)
-
-    weights = [0.0, -4.0, -1.5, -0.5]
-    lr = 0.2
-    for _ in range(250):
-        grad = [0.0] * 4
-        for xi, yi in zip(X, y):
-            z = sum(w * x for w, x in zip(weights, xi))
-            z = max(-20.0, min(20.0, z))
-            p = 1.0 / (1.0 + math.exp(-z))
-            err = p - yi
-            for j in range(4):
-                grad[j] += err * xi[j]
-        n = max(1, len(X))
-        for j in range(4):
-            weights[j] -= lr * (grad[j] / n)
-    return weights, scores_by_student
-
-
 def predict_dropout_risk(student_id, classes_attended, total_classes, a_req):
-    """Predict dropout/attendance shortfall probability using trained logistic regression."""
+    """Dropout risk from the trained model, plus a warning when attendance is below the rule."""
     if total_classes == 0:
         return {"status": "info", "risk_probability": 0.0, "message": "No classes scheduled yet."}
 
-    weights, scores_by_student = _train_dropout_logistic_model(a_req)
+    scores = [c['score'] for c in sorted(get_contests_rows(), key=lambda c: int(c['week']))
+              if c['student_id'] == student_id]
     rate = classes_attended / total_classes
-    scores = scores_by_student.get(student_id, [])
-    avg_score = (sum(scores) / len(scores)) / 100.0 if scores else 0.5
-    trend = ((scores[-1] - scores[0]) / 100.0) if len(scores) >= 2 else 0.0
+    avg_score = sum(scores) / len(scores) / 100.0 if scores else 0.5
+    trend = (scores[-1] - scores[0]) / 100.0 if len(scores) >= 2 else 0.0
 
-    z = sum(w * x for w, x in zip(weights, [1.0, rate, avg_score, trend]))
-    z = max(-20.0, min(20.0, z))
-    prob = 1.0 / (1.0 + math.exp(-z))
-    rate_pct = rate * 100.0
+    prob = float(MODEL.predict_proba([[rate, avg_score, trend]])[0][1])
+    attendance = f"Attendance is {rate * 100:.1f}% ({a_req}% required)."
 
-    if prob >= 0.65 or rate_pct < a_req:
-        return {
-            "status": "risk",
-            "risk_probability": round(prob, 4),
-            "message": f"High risk ({prob * 100:.1f}% probability). Attendance is {rate_pct:.1f}% vs {a_req}% required.",
-        }
-    if prob >= 0.35 or rate_pct < a_req + 5:
-        return {
-            "status": "warning",
-            "risk_probability": round(prob, 4),
-            "message": f"On watch ({prob * 100:.1f}% risk probability). Attendance is {rate_pct:.1f}%.",
-        }
+    if prob >= 0.65:
+        status, label = "risk", "High dropout risk"
+    elif prob >= 0.35 or rate * 100 < a_req:
+        status, label = "warning", "On watch"
+    else:
+        status, label = "on_track", "On track"
+
     return {
-        "status": "on_track",
+        "status": status,
         "risk_probability": round(prob, 4),
-        "message": f"On track ({prob * 100:.1f}% risk probability). Attendance is {rate_pct:.1f}%.",
+        "message": f"{label} ({prob * 100:.1f}% model risk). {attendance}",
     }
 
 

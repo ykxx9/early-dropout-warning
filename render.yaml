@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: early-dropout-warning
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true

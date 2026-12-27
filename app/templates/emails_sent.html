@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Email Sent{% endblock %}
+{% block title %}Alerts{% endblock %}
 
 {% block page_css %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/emails_sent.css') }}">
 {% endblock %}
 
 {% block content %}
+    <h2>Students to Contact</h2>
+    <p>Draft alerts for at-risk students. This demo does not send real emails.</p>
+    {% for email in emails %}
     <div class="message-box">
-        <h2>Success!</h2>
-        <p>A notification email has been sent to <strong>{{ email }}</strong>.</p>
-        <a href="{{ url_for('admin.dashboard') }}">Back to Dashboard</a>
+        <h3>{{ email.student_name }}</h3>
+        <p><strong>{{ email.email }}</strong></p>
+        <p>{{ email.message }}</p>
     </div>
+    {% else %}
+    <p>No students need an alert right now.</p>
+    {% endfor %}
 {% endblock %}
