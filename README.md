@@ -1,5 +1,9 @@
 # Early Dropout Warning
 
+**Live demo:** https://early-dropout-warning.onrender.com
+
+_Hosted on Render's free plan, so the first load can take about a minute._
+
 A dashboard that helps a college notice students who are slipping: attendance, contest scores, catch-up credits and a dropout risk estimate.
 
 ## Demo login
